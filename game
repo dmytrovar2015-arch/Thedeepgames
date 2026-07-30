@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>THE DEEP GAMES · 8-BIT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            background: #0a0a0f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', monospace;
+            padding: 16px;
+            image-rendering: pixelated;
+            touch-action: manipulation;
+        }
+        .console {
+            background: #12121c;
+            border: 4px solid #3a3a4a;
+            border-radius: 20px;
+            padding: 24px 20px 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 0 2px #0a0a0f, 0 20px 60px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .console::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0,0,0,0.15) 0px,
+                    rgba(0,0,0,0.15) 2px,
+                    transparent 2px,
+                    transparent 6px);
+            border-radius: 20px;
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #2a2a3a;
+            margin-bottom: 14px;
+            position: relative;
+        }
+        .header .brand { font-size: 1.2rem; color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.3); letter-spacing: 2px; }
+        .header .brand span { color: #ff6b6b; }
+        .header .sub { font-size: 0.5rem; color: #5a5a7a; margin-top: 4px; letter-spacing: 4px; }
+        .creators {
+            font-size: 0.35rem;
+            color: #5a5a7a;
+            margin-top: 6px;
+            border-top: 1px solid #1a1a2a;
+            padding-top: 6px;
+            letter-spacing: 1px;
+            text-align: center;
+            line-height: 1.8;
+        }
+        .creators .highlight { color: #ffd700; }
+        .pixels { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+        .pixels i {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #ffd700;
+            box-shadow: 0 0 6px #ffd700;
+            animation: blink 1s infinite alternate;
+        }
+        .pixels i:nth-child(2) { animation-delay: 0.2s; background: #ff6b6b; box-shadow: 0 0 6px #ff6b6b; }
+        .pixels i:nth-child(3) { animation-delay: 0.4s; background: #51cf66; box-shadow: 0 0 6px #51cf66; }
+        .pixels i:nth-child(4) { animation-delay: 0.6s; background: #4ecdc4; box-shadow: 0 0 6px #4ecdc4; }
+        .pixels i:nth-child(5) { animation-delay: 0.8s; background: #a78bfa; box-shadow: 0 0 6px #a78bfa; }
+        @keyframes blink {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.3); }
+        }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .game-card {
+            background: #1a1a2a;
+            border: 2px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 14px 6px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+            color: #aaa;
+            font-size: 0.5rem;
+            line-height: 1.8;
+        }
+        .game-card:hover { border-color: #ffd700; background: #22223a; transform: scale(1.02); }
+        .game-card:active { transform: scale(0.96); }
+        .game-card .icon { font-size: 1.8rem; display: block; margin-bottom: 2px; image-rendering: pixelated; }
+        .game-card .badge { display: inline-block; font-size: 0.35rem; background: #2a2a4a; padding: 2px 8px; border-radius: 20px; color: #7a7a9a; margin-top: 2px; letter-spacing: 1px; }
+        .game-card .badge.new { background: #ff6b6b; color: #fff; }
+        .game-card .badge.hot { background: #ffd700; color: #0a0a0f; }
+        .status-bar {
+            background: #0f0f1a;
+            border: 2px solid #1a1a2a;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 0.45rem;
+            color: #7a7a9a;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .status-bar .highlight { color: #ffd700; }
+        .action-row { display: flex; gap: 10px; margin-top: 8px; }
+        .action-row button {
+            flex: 1;
+            padding: 10px 6px;
+            border: 2px solid #2a2a3a;
+            border-radius: 12px;
+            background: #1a1a2a;
+            color: #aaa;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.4rem;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .action-row button:hover { border-color: #ffd700; background: #22223a; color: #fff; }
+        .action-row button:active { transform: scale(0.96); }
+        .action-row button.primary { background: #2a2a4a; border-color: #4a4a6a; color: #ffd700; }
+        .action-row button.primary:hover { background: #3a3a5a; border-color: #ffd700; }
+        .footer { text-align: center; font-size: 0.35rem; color: #3a3a4a; margin-top: 14px; padding-top: 10px; border-top: 2px solid #1a1a2a; letter-spacing: 2px; }
+        .game-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+            flex-direction: column;
+            align-items: center;
+        }
+        .game-container.active { display: flex; }
+        .game-container iframe {
+            width: 100%;
+            max-width: 800px;
+            flex: 1;
+            min-height: 80vh;
+            border: 4px solid #2a2a3a;
+            border-radius: 16px;
+            background: #0a0a0f;
+        }
+        .game-container .back-btn {
+            align-self: flex-start;
+            margin-bottom: 12px;
+            padding: 6px 14px;
+            border: 2px solid #2a2a3a;
+            border-radius: 10px;
+            background: #1a1a2a;
+            color: #aaa;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.4rem;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+        .game-container .back-btn:hover { border-color: #ffd700; color: #fff; }
+        @media (max-width: 460px) {
+            .console { padding: 14px 10px 18px; }
+            .header .brand { font-size: 0.9rem; }
+            .game-card .icon { font-size: 1.4rem; }
+            .game-card { font-size: 0.4rem; padding: 8px 4px 6px; }
+            .status-bar { font-size: 0.35rem; padding: 6px 8px; flex-direction: column; align-items: center; }
+            .action-row button { font-size: 0.35rem; padding: 8px 4px; }
+            .creators { font-size: 0.3rem; }
+            .game-container iframe { min-height: 70vh; }
+        }
+        @media (max-width: 380px) {
+            .game-grid { gap: 6px; }
+            .game-card .icon { font-size: 1.2rem; }
+            .game-container iframe { min-height: 60vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="console" id="app">
+        <div class="header">
+            <div class="brand">🎮 THE DEEP <span>GAMES</span></div>
+            <div class="sub">✦ 8-BIT EDITION ✦</div>
+            <div class="creators">
+                <span>🧠 ИИ-разработка: <span class="highlight">DeepSeek</span></span><br>
+                <span>🎮 Концепция, тесты и продюсирование: <span class="highlight">Дима</span></span><br>
+                <span>📦 The Deep Games · 8-Bit Edition · 2026</span>
+            </div>
+            <div class="pixels"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="status-bar" id="statusBar">
+            <span>🕹️ <span class="highlight" id="gameCount">5</span> игр</span>
+            <span>🏆 <span class="highlight" id="recordDisplay">0</span> рекордов</span>
+            <span>📦 <span class="highlight">v3.2</span></span>
+        </div>
+        <div id="menuView">
+            <div class="game-grid" id="gameGrid"></div>
+            <div class="action-row">
+                <button class="primary" id="randomBtn">🎲 Случайная</button>
+                <button id="resetRecordsBtn">🔄 Сброс рекордов</button>
+            </div>
+        </div>
+        <div class="game-container" id="gameContainer">
+            <button class="back-btn" id="backBtn">⬅ НАЗАД</button>
+            <iframe id="gameFrame" src=""></iframe>
+        </div>
+        <div class="footer">
+            <span>🔌 THE DEEP GAMES · 2026</span><br>
+            <span style="font-size:0.3rem; opacity:0.5;">все игры созданы с помощью нейросетей</span>
+        </div>
+    </div>
+
+    <script>
+        const GAMES = [
+            { id: 'snake', name: 'ЗМЕЙКА', icon: '🐍', desc: 'Классика с рекордами', badge: 'hot', badgeText: '★ ХИТ', file: 'games/snake.html' },
+            { id: 'tic-tac-toe', name: 'КРЕСТИКИ', icon: '❌', desc: 'С ИИ (Минимакс)', badge: 'hot', badgeText: '★ ХИТ', file: 'games/tic-tac-toe.html' },
+            { id: 'wait-attack', name: 'ЖДИ & АТАКУЙ', icon: '⚔️', desc: 'Стратегия с монетами', badge: 'new', badgeText: '✨ НОВАЯ', file: 'games/wait-attack.html' },
+            { id: 'color-challenge', name: 'ЦВЕТОВОЙ ВЫЗОВ', icon: '🎨', desc: 'Найди оттенок', badge: '', badgeText: 'играть', file: 'games/color-challenge.html' },
+            { id: 'guess-number', name: 'УГАДАЙ ЧИСЛО', icon: '🎯', desc: '3 уровня сложности', badge: '', badgeText: 'играть', file: 'games/guess-number.html' }
+        ];
+
+        // ===== localStorage =====
+        function isLocalStorageAvailable() { try { const t = '__test__'; localStorage.setItem(t, t); localStorage.removeItem(t); return true; } catch { return false; } }
+        function getRecords() { if (!isLocalStorageAvailable()) return {}; try { return JSON.parse(localStorage.getItem('tdg8bit_records')) || {}; } catch { return {}; } }
+        function saveRecords(r) { if (!isLocalStorageAvailable()) return false; try { localStorage.setItem('tdg8bit_records', JSON.stringify(r)); return true; } catch { return false; } }
+        function getTotalRecords() { const r = getRecords(); let total = 0; for (let k in r) total += r[k] || 0; return total; }
+        function resetAllRecords() { if (isLocalStorageAvailable()) { try { localStorage.removeItem('tdg8bit_records'); } catch {} } updateRecordDisplay(); }
+
+        // ===== UI =====
+        function renderGames() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            GAMES.forEach(g => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.dataset.id = g.id;
+                card.innerHTML = `<span class="icon">${g.icon}</span>${g.name}<span class="badge ${g.badge}">${g.badgeText}</span><div style="font-size:0.35rem;opacity:0.4;margin-top:2px;">${g.desc}</div>`;
+                card.addEventListener('click', (e) => { e.preventDefault(); openGame(g.id); });
+                grid.appendChild(card);
+            });
+            document.getElementById('gameCount').textContent = GAMES.length;
+            updateRecordDisplay();
+        }
+
+        function updateRecordDisplay() {
+            document.getElementById('recordDisplay').textContent = getTotalRecords();
+        }
+
+        function openGame(id) {
+            const game = GAMES.find(g => g.id === id);
+            if (!game) return;
+            const container = document.getElementById('gameContainer');
+            const frame = document.getElementById('gameFrame');
+            const menu = document.getElementById('menuView');
+
+            frame.src = game.file;
+            container.classList.add('active');
+            menu.style.display = 'none';
+
+            document.getElementById('statusBar').innerHTML = `<span>🎮 <span class="highlight">${game.name}</span></span><span>🕹️ <span class="highlight">игра запущена</span></span>`;
+        }
+
+        function closeGame() {
+            const container = document.getElementById('gameContainer');
+            const frame = document.getElementById('gameFrame');
+            const menu = document.getElementById('menuView');
+            container.classList.remove('active');
+            menu.style.display = 'block';
+            frame.src = '';
+            document.getElementById('statusBar').innerHTML = `<span>🕹️ <span class="highlight" id="gameCount">${GAMES.length}</span> игр</span><span>🏆 <span class="highlight" id="recordDisplay">${getTotalRecords()}</span> рекордов</span><span>📦 <span class="highlight">v3.2</span></span>`;
+        }
+
+        function randomGame() {
+            const list = GAMES.filter(g => g.file);
+            if (list.length === 0) return;
+            const pick = list[Math.floor(Math.random() * list.length)];
+            openGame(pick.id);
+        }
+
+        function resetRecords() {
+            if (confirm('♻️ Сбросить все рекорды?')) {
+                resetAllRecords();
+                alert('✅ Рекорды сброшены!');
+            }
+        }
+
+        // ===== ЗВУК =====
+        let audioCtx = null;
+        function playClick() {
+            try {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'square';
+                osc.frequency.value = 440;
+                gain.gain.value = 0.08;
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGames();
+            document.getElementById('randomBtn').addEventListener('click', () => { playClick(); randomGame(); });
+            document.getElementById('resetRecordsBtn').addEventListener('click', () => { playClick(); resetRecords(); });
+            document.getElementById('backBtn').addEventListener('click', () => { playClick(); closeGame(); });
+            document.addEventListener('click', () => { if (!audioCtx) playClick(); }, { once: true });
+            document.addEventListener('touchstart', () => { if (!audioCtx) playClick(); }, { once: true });
+        });
+    </script>
+</body>
+</html>
